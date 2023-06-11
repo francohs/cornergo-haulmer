@@ -44,7 +44,7 @@ const factura = {
 }
 
 const boleta = {
-  response: ['FOLIO', 'TIMBRE'],
+  response: ['FOLIO'],
   dte: {
     Encabezado: {
       IdDoc: {
@@ -54,12 +54,6 @@ const boleta = {
         IndServicio: 3
       },
       Emisor: {
-        // RUTEmisor: '76795561-8',
-        // RznSocEmisor: 'HAULMER SPA',
-        // GiroEmisor:
-        //   'VENTA AL POR MENOR POR CORREO, POR INTERNET Y VIA TELEFONICA',
-        // DirOrigen: 'ARTURO PRAT 527   CURICO',
-        // CmnaOrigen: 'Curicó'
         RUTEmisor: '76260131-1',
         RznSocEmisor: 'SERVICIOS DE INGENIERIA BIGVISION SPA',
         GiroEmisor:
@@ -79,7 +73,6 @@ function logError(error) {
     '[HAULMER ERROR]',
     error.response ? JSON.stringify(error.response.data, null, 4) : error
   )
-  // throw error
 }
 
 const getDtesByPage = async (date, page) => {
@@ -233,12 +226,7 @@ export default {
 
       return {
         number: response.data.FOLIO,
-        ted: response.data.TIMBRE,
-        token: response.data.TOKEN,
-        netAmount: Totales.MntNeto,
-        taxAmount: Totales.IVA,
-        exemptAmount: Totales.MntExe,
-        totalAmount: Totales.MntTotal
+        token: response.data.TOKEN
       }
     } catch (error) {
       logError(error)
