@@ -156,17 +156,10 @@ export default {
     }
   },
 
-  emitBoleta: async items => {
+  emitBoleta: async dte => {
     try {
-      const Totales = {
-        MntNeto: 0,
-        MntExe: 0,
-        IVA: 0,
-        MntTotal: 0
-      }
-
       const itemsBAT = []
-      for (item of items) {
+      for (let item of dte.items) {
         if (item.batPrice) {
           itemsBAT.push({
             name: item.name,
@@ -187,7 +180,7 @@ export default {
 
       const Detalle = []
       let line = 1
-      for (item of itemsBAT) {
+      for (let item of itemsBAT) {
         const itemAmount = item.price * item.quantity
 
         Detalle.push({
@@ -199,30 +192,21 @@ export default {
           IndExe: item.exempt
         })
         line++
-
-        if (item.exempt) {
-          Totales.MntExe += itemAmount
-        } else {
-          const MntNeto = itemAmount / 1.19
-          Totales.MntNeto += MntNeto
-          Totales.IVA += MntNeto * 0.19
-        }
-        Totales.MntTotal += item.price * item.quantity
       }
 
-      Totales.MntNeto = Math.round(Totales.MntNeto)
-      Totales.MntExe = Math.round(Totales.MntExe)
-      Totales.IVA = Math.round(Totales.IVA)
-      Totales.MntTotal = Math.round(Totales.MntTotal)
-
       boleta.dte.Detalle = Detalle
-      boleta.dte.Encabezado.Totales = Totales
+      boleta.dte.Encabezado.Totales = {
+        MntNeto: dte.netAmount,
+        MntExe: dte.exemptAmount,
+        IVA: dte.taxAmount,
+        MntTotal: dte.totalAmount
+      }
 
-      console.log(boleta.dte)
+      // console.log(boleta.dte)
 
-      console.time('[emitBoleta]')
+      console.time('[time]')
       const response = await Haulmer.post('document', boleta)
-      console.timeEnd('[emitBoleta]')
+      console.timeEnd('[time]')
 
       return {
         number: response.data.FOLIO,
