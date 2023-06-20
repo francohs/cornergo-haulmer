@@ -1,3 +1,4 @@
+import Sentry from '@sentry/node'
 import moment from 'moment'
 import momentTool from './tools/moment.js'
 import chalk from 'chalk'
@@ -154,6 +155,7 @@ export default async function downloadDtes() {
       days--
     }
   } catch (error) {
+    Sentry.captureException(error)
     console.error(error)
     process.exit()
   }

@@ -1,9 +1,15 @@
 import uploadDtes from './uploadDtes.js'
 import downloadDtes from './downloadDtes.js'
-import database from './database.js'
+import database from './config/database.js'
+import Sentry from '@sentry/node'
 import dotenv from 'dotenv'
-
 dotenv.config()
+
+Sentry.init({
+  dsn: process.env.SENTRY_DSN,
+  tracesSampleRate: 1.0
+})
+
 await database.connect()
 
 await uploadDtes()

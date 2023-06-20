@@ -1,3 +1,4 @@
+import Sentry from '@sentry/node'
 import chalk from 'chalk'
 import moment from 'moment'
 import EmittedDtes from './models/emitteddtes.js'
@@ -60,6 +61,7 @@ export default async function uploadDtes() {
       }
     }
   } catch (error) {
+    Sentry.captureException(error)
     console.error(error)
     process.exit()
   }
