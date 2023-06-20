@@ -1,4 +1,5 @@
 import chalk from 'chalk'
+import moment from 'moment'
 import EmittedDtes from './models/emitteddtes.js'
 import Cafs from './models/cafs.js'
 import Haulmer from './apis/haulmer.js'
@@ -14,41 +15,46 @@ export default async function uploadDtes() {
       pdfUrl: { $exists: false }
     })
       .sort({ number: 1 })
-      .limit(10)
+      .limit(30)
 
-    console.log(`BOLETAS A EMITIR: ${dtes.length}`)
+    console.log(
+      `%s BOLETAS A EMITIR: ${dtes.length}`,
+      chalk.blueBright(moment().format('DD-MM-YYYY HH:mm:ss'))
+    )
 
     for (let dte of dtes) {
-      const { number, token } = await Haulmer.emitBoleta(dte)
+      const response = await Haulmer.emitBoleta(dte)
 
-      if (!number || !token) {
+      if (!response || !response.number || !response.token) {
         console.log('[%s]', chalk.redBright('ERROR AL EMITIR EN HAULMER'))
         process.exit()
       }
 
       const dteNumber = dte.number
 
-      dte.number = number
-      dte.token = token
+      dte.number = response.number
+      dte.token = response.token
 
       await dte.save()
+      await new Promise(resolve => setTimeout(resolve, 2000))
 
+      const caf = await Cafs.findOne().sort({ emissionDate: -1 })
       console.log(
-        `%s ${dte.number} ${Formatter.currency(dte.totalAmount)} ${dte.token}`,
+        `%s ${moment(dte.emissionDate).format('DD-MM-YYYY HH:mm:ss')} [${
+          dte.number
+        } / ${caf.endRange}] ${Formatter.currency(dte.totalAmount)}`,
         chalk.greenBright('BOLETA EMITIDA')
       )
 
-      const caf = await Cafs.findOne().sort({ emissionDate: -1 })
-
-      if (caf.endRange - 1000 < number) {
+      if (caf.endRange - 1000 < response.number) {
         console.log('[%s]', chalk.yellowBright('CAF PROXIMO A VENCER'))
       }
 
-      if (caf.endRange < number) {
+      if (caf.endRange < response.number) {
         console.log('[%s]', chalk.redBright('RENOVAR CAF'))
       }
 
-      if (dteNumber != number) {
+      if (dteNumber != response.number) {
         console.log('[%s]', chalk.redBright('LOS FOLIOS NO COINCIDEN'))
         process.exit()
       }

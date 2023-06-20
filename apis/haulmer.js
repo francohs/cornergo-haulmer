@@ -21,7 +21,7 @@ const factura = {
       IdDoc: {
         TipoDTE: 33,
         Folio: 0,
-        FchEmis: moment().subtract(3, 'hours').format('YYYY-MM-DD')
+        FchEmis: moment().format('YYYY-MM-DD')
       },
       Emisor: {
         RUTEmisor: '76795561-8',
@@ -50,7 +50,7 @@ const boleta = {
       IdDoc: {
         TipoDTE: 39,
         Folio: 0,
-        FchEmis: moment().subtract(3, 'hours').format('YYYY-MM-DD'),
+        FchEmis: moment().format('YYYY-MM-DD'),
         IndServicio: 3
       },
       Emisor: {
@@ -156,6 +156,12 @@ export default {
     }
   },
 
+  getDtesRemaining: async () => {
+    const response = await Haulmer.get('organization/document')
+
+    return response.data.documentos.find(d => d.dte == 39).disponibles
+  },
+
   emitBoleta: async dte => {
     try {
       const itemsBAT = []
@@ -248,15 +254,9 @@ export default {
       // console.log(JSON.stringify(dte, null, 4))
       const { IdDoc, Emisor, Totales } = dte.Encabezado
 
-      const emissionDate = new Date(
-        moment(IdDoc.FchEmis).add(3, 'hours').format('YYYY-MM-DD') +
-          'T03:00:00.000Z'
-      )
+      const emissionDate = moment(IdDoc.FchEmis).startOf('day').toDate()
       const expirationDate = IdDoc.FchVenc
-        ? new Date(
-            moment(IdDoc.FchVenc).add(3, 'hours').format('YYYY-MM-DD') +
-              'T03:00:00.000Z'
-          )
+        ? moment(IdDoc.FchVenc).startOf('day').toDate()
         : emissionDate
 
       const taxes = []

@@ -6,5 +6,7 @@ import dotenv from 'dotenv'
 dotenv.config()
 await database.connect()
 
-setInterval(() => downloadDtes(), 60 * 60 * 1000)
+await uploadDtes()
+await downloadDtes()
 setInterval(() => uploadDtes(), 10 * 60 * 1000)
+setInterval(() => downloadDtes(), 60 * 60 * 1000)
