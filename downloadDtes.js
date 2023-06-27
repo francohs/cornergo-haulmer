@@ -153,6 +153,7 @@ export default async function downloadDtes() {
       console.log('%s', chalk.blueBright(date.format('DD-MM-YYYY')))
       await syncHaulmerDtesByDate(date.format('YYYY-MM-DD'))
       days--
+      await new Promise(resolve => setTimeout(resolve, 2000))
     }
   } catch (error) {
     Sentry.captureException(error)

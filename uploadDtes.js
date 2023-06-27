@@ -28,6 +28,7 @@ export default async function uploadDtes() {
 
       if (!response || !response.number || !response.token) {
         console.log('[%s]', chalk.redBright('ERROR AL EMITIR EN HAULMER'))
+        Sentry.captureMessage('ERROR AL EMITIR EN HAULMER')
         process.exit()
       }
 
@@ -57,6 +58,7 @@ export default async function uploadDtes() {
 
       if (dteNumber != response.number) {
         console.log('[%s]', chalk.redBright('LOS FOLIOS NO COINCIDEN'))
+        Sentry.captureMessage('LOS FOLIOS NO COINCIDEN')
         process.exit()
       }
     }
