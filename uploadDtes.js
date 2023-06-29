@@ -18,18 +18,49 @@ export default async function uploadDtes() {
       .sort({ number: 1 })
       .limit(30)
 
+    let emittingRemaining = dtes.length
+
     console.log(
-      `%s BOLETAS A EMITIR: ${dtes.length}`,
+      `%s BOLETAS A EMITIR: ${emittingRemaining}`,
       chalk.blueBright(moment().format('DD-MM-YYYY HH:mm:ss'))
     )
 
+    const caf = await Cafs.findOne().sort({ emissionDate: -1 })
+
     for (let dte of dtes) {
+      const haulmerRemainingNumbers = await Haulmer.getRemainingNumbers(39)
+      await new Promise(resolve => setTimeout(resolve, 2000))
+
+      console.log(
+        `[${caf.remainingNumbers}, ${haulmerRemainingNumbers}, ${emittingRemaining}]`
+      )
+
+      if (caf.remainingNumbers != haulmerRemainingNumbers - emittingRemaining) {
+        console.log('[%s]', chalk.redBright('FOLIOS RESTANTES NO COINCIDEN'))
+        Sentry.captureMessage('FOLIOS RESTANTES NO COINCIDEN')
+        return
+      }
+      console.log(
+        `%s FOLIOS RESTANTES: ${caf.remainingNumbers}`,
+        chalk.blueBright(moment().format('DD-MM-YYYY HH:mm:ss'))
+      )
+      if (caf.remainingNumbers < 1000) {
+        console.log('[%s]', chalk.yellowBright('CAF PROXIMO A VENCER'))
+      }
+
+      if (caf.remainingNumbers < 0) {
+        Sentry.captureMessage('RENOVAR CAF')
+        console.log('[%s]', chalk.redBright('RENOVAR CAF'))
+        return
+      }
+
       const response = await Haulmer.emitBoleta(dte)
+      await new Promise(resolve => setTimeout(resolve, 2000))
 
       if (!response || !response.number || !response.token) {
         console.log('[%s]', chalk.redBright('ERROR AL EMITIR EN HAULMER'))
         Sentry.captureMessage('ERROR AL EMITIR EN HAULMER')
-        process.exit()
+        return
       }
 
       const dteNumber = dte.number
@@ -38,9 +69,7 @@ export default async function uploadDtes() {
       dte.token = response.token
 
       await dte.save()
-      await new Promise(resolve => setTimeout(resolve, 2000))
 
-      const caf = await Cafs.findOne().sort({ emissionDate: -1 })
       console.log(
         `%s ${moment(dte.emissionDate).format('DD-MM-YYYY HH:mm:ss')} [${
           dte.number
@@ -48,23 +77,16 @@ export default async function uploadDtes() {
         chalk.greenBright('BOLETA EMITIDA')
       )
 
-      if (caf.endRange - 1000 < response.number) {
-        console.log('[%s]', chalk.yellowBright('CAF PROXIMO A VENCER'))
-      }
-
-      if (caf.endRange < response.number) {
-        console.log('[%s]', chalk.redBright('RENOVAR CAF'))
-      }
-
       if (dteNumber != response.number) {
-        console.log('[%s]', chalk.redBright('LOS FOLIOS NO COINCIDEN'))
-        Sentry.captureMessage('LOS FOLIOS NO COINCIDEN')
-        process.exit()
+        console.log('[%s]', chalk.redBright('FOLIOS NO COINCIDEN'))
+        Sentry.captureMessage('FOLIOS NO COINCIDEN')
+        return
       }
+      emittingRemaining--
     }
   } catch (error) {
     Sentry.captureException(error)
     console.error(error)
-    process.exit()
+    return
   }
 }

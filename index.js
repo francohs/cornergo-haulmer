@@ -13,6 +13,6 @@ Sentry.init({
 await database.connect()
 
 await uploadDtes()
-await downloadDtes()
 setInterval(() => uploadDtes(), 10 * 60 * 1000)
+await downloadDtes()
 setInterval(() => downloadDtes(), 60 * 60 * 1000)

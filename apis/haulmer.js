@@ -156,10 +156,10 @@ export default {
     }
   },
 
-  getDtesRemaining: async () => {
+  getRemainingNumbers: async dteType => {
     const response = await Haulmer.get('organization/document')
 
-    return response.data.documentos.find(d => d.dte == 39).disponibles
+    return response.data.documentos.find(d => d.dte == dteType).disponibles
   },
 
   emitBoleta: async dte => {
