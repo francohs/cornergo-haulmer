@@ -14,6 +14,10 @@ const Haulmer = axios.create({
 Haulmer.defaults.headers.common['apikey'] = HAULMER_APIKEY
 // Haulmer.defaults.headers.common['apikey'] = '928e15a2d14d4a6292345f04960f4bd3' //dev
 
+const delaySeconds = 2
+const delay = async () =>
+  await new Promise(resolve => setTimeout(resolve, delaySeconds * 1000))
+
 const factura = {
   response: ['FOLIO'],
   dte: {
@@ -73,6 +77,7 @@ function logError(error) {
     '[HAULMER ERROR]',
     error.response ? JSON.stringify(error.response.data, null, 4) : error
   )
+  throw error
 }
 
 const getDtesByPage = async (date, page) => {
@@ -85,6 +90,7 @@ const getDtesByPage = async (date, page) => {
       }
     })
     console.timeEnd('[getDtes]')
+    await delay()
 
     if (!response.data) {
       return {
@@ -146,6 +152,7 @@ export default {
       factura.dte.Encabezado.Totales = Totales
 
       const response = await Haulmer.post('document', factura)
+      await delay()
 
       return {
         number: response.data.FOLIO,
@@ -158,6 +165,7 @@ export default {
 
   getRemainingNumbers: async dteType => {
     const response = await Haulmer.get('organization/document')
+    await delay()
 
     return response.data.documentos.find(d => d.dte == dteType).disponibles
   },
@@ -213,6 +221,7 @@ export default {
       console.time('[time]')
       const response = await Haulmer.post('document', boleta)
       console.timeEnd('[time]')
+      await delay()
 
       return {
         number: response.data.FOLIO,
@@ -249,6 +258,7 @@ export default {
         `document/${rut}/${dteType}/${number}/json`
       )
       // console.timeEnd('[getDte]')
+      await delay()
 
       const dte = response.data.json
       // console.log(JSON.stringify(dte, null, 4))

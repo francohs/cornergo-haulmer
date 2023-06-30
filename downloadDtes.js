@@ -145,9 +145,8 @@ async function syncHaulmerDtesByDate(date) {
   }
 }
 
-export default async function downloadDtes() {
+export default async function downloadDtes(days) {
   try {
-    let days = 5
     while (days >= -1) {
       const date = moment().subtract(days, 'day')
       console.log('%s', chalk.blueBright(date.format('DD-MM-YYYY')))

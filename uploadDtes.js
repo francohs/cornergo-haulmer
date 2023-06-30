@@ -6,7 +6,7 @@ import Cafs from './models/cafs.js'
 import Haulmer from './apis/haulmer.js'
 import Formatter from './tools/formatter.js'
 
-export default async function uploadDtes() {
+export default async function uploadDtes(limit) {
   try {
     const dtes = await EmittedDtes.find({
       number: {
@@ -16,7 +16,7 @@ export default async function uploadDtes() {
       pdfUrl: { $exists: false }
     })
       .sort({ number: 1 })
-      .limit(30)
+      .limit(limit)
 
     let emittingRemaining = dtes.length
 
@@ -29,7 +29,6 @@ export default async function uploadDtes() {
 
     for (let dte of dtes) {
       const haulmerRemainingNumbers = await Haulmer.getRemainingNumbers(39)
-      await new Promise(resolve => setTimeout(resolve, 2000))
 
       console.log(
         `[${caf.remainingNumbers}, ${haulmerRemainingNumbers}, ${emittingRemaining}]`
@@ -55,7 +54,6 @@ export default async function uploadDtes() {
       }
 
       const response = await Haulmer.emitBoleta(dte)
-      await new Promise(resolve => setTimeout(resolve, 2000))
 
       if (!response || !response.number || !response.token) {
         console.log('[%s]', chalk.redBright('ERROR AL EMITIR EN HAULMER'))
