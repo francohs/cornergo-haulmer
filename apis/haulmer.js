@@ -73,11 +73,14 @@ const boleta = {
 }
 
 function logError(error) {
-  console.error(
-    '[HAULMER ERROR]',
-    error.response ? JSON.stringify(error.response.data, null, 4) : error
-  )
-  throw error
+  if (error.response) {
+    Sentry.captureMessage(
+      `[HAULMER ERROR] ${JSON.stringify(error.response.data, null, 4)}`
+    )
+    return
+  } else {
+    throw error
+  }
 }
 
 const getDtesByPage = async (date, page) => {
