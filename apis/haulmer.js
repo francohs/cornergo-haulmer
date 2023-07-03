@@ -1,3 +1,4 @@
+import Sentry from '@sentry/node'
 import axios from 'axios'
 import moment from 'moment'
 import Sii from '../tools/sii.js'
