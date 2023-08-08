@@ -62,7 +62,6 @@ const schema = new Schema(
 
     hasXML: { type: Boolean, default: false },
 
-    // bsaleId: Number,
     pdfUrl: String,
     xmlUrl: String
   },

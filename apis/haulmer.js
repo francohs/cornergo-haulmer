@@ -185,12 +185,16 @@ export default {
             quantity: item.quantity,
             exempt: true
           })
-          itemsBAT.push({
-            name: 'MONTO AFECTO CIGARROS',
-            price: item.price - item.batPrice,
-            quantity: item.quantity,
-            exempt: false
-          })
+
+          const affectPrice = item.price - item.batPrice
+          if (affectPrice > 0) {
+            itemsBAT.push({
+              name: 'MONTO AFECTO CIGARROS',
+              price: affectPrice,
+              quantity: item.quantity,
+              exempt: false
+            })
+          }
         } else {
           itemsBAT.push(item)
         }
