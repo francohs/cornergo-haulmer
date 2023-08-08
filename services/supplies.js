@@ -19,7 +19,6 @@ async function createSupplyByItem(
       unit: 'UND',
       netAmount: item.netAmount,
       taxCode: item.taxCode,
-      taxRate: item.taxRate,
       discountRate: item.discountRate,
       exempt: item.exempt,
       lastReceive: { quantity: item.quantity, date: Date.now }
