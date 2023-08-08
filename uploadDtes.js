@@ -30,9 +30,9 @@ export default async function uploadDtes(limit) {
     for (let dte of dtes) {
       const haulmerRemainingNumbers = await Haulmer.getRemainingNumbers(39)
 
-      console.log(
-        `[${caf.remainingNumbers}, ${haulmerRemainingNumbers}, ${emittingRemaining}]`
-      )
+      // console.log(
+      //   `[${caf.remainingNumbers}, ${haulmerRemainingNumbers}, ${emittingRemaining}]`
+      // )
 
       if (caf.remainingNumbers != haulmerRemainingNumbers - emittingRemaining) {
         console.log('[%s]', chalk.redBright('FOLIOS RESTANTES NO COINCIDEN'))
@@ -40,7 +40,7 @@ export default async function uploadDtes(limit) {
         return
       }
       console.log(
-        `%s FOLIOS RESTANTES: ${caf.remainingNumbers}`,
+        `%s FOLIOS RESTANTES: ${Formatter.number(haulmerRemainingNumbers)}`,
         chalk.blueBright(moment().format('DD-MM-YYYY HH:mm:ss'))
       )
       if (caf.remainingNumbers < 1000) {
@@ -69,9 +69,11 @@ export default async function uploadDtes(limit) {
       await dte.save()
 
       console.log(
-        `%s ${moment(dte.emissionDate).format('DD-MM-YYYY HH:mm:ss')} [${
-          dte.number
-        } / ${caf.endRange}] ${Formatter.currency(dte.totalAmount)}`,
+        `%s ${moment(dte.emissionDate).format(
+          'DD-MM-YYYY HH:mm:ss'
+        )} [${Formatter.number(dte.number)} / ${Formatter.number(
+          caf.endRange
+        )}] ${Formatter.currency(dte.totalAmount)}`,
         chalk.greenBright('BOLETA EMITIDA')
       )
 
