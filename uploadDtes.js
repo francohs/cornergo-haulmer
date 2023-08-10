@@ -6,26 +6,19 @@ import Cafs from './models/cafs.js'
 import Haulmer from './apis/haulmer.js'
 import Formatter from './tools/formatter.js'
 
-export default async function uploadDtes(limit) {
+export default async function uploadDtes() {
   try {
+    const caf = await Cafs.findOne().sort({ emissionDate: -1 })
+
     const dtes = await EmittedDtes.find({
       number: {
         $ne: null
       },
       token: null,
       pdfUrl: { $exists: false }
-    })
-      .sort({ number: 1 })
-      .limit(limit)
+    }).sort({ number: 1 })
 
     let emittingRemaining = dtes.length
-
-    console.log(
-      `%s BOLETAS A EMITIR: ${emittingRemaining}`,
-      chalk.blueBright(moment().format('DD-MM-YYYY HH:mm:ss'))
-    )
-
-    const caf = await Cafs.findOne().sort({ emissionDate: -1 })
 
     for (let dte of dtes) {
       const haulmerRemainingNumbers = await Haulmer.getRemainingNumbers(39)
@@ -40,7 +33,9 @@ export default async function uploadDtes(limit) {
         return
       }
       console.log(
-        `%s FOLIOS RESTANTES: ${Formatter.number(haulmerRemainingNumbers)}`,
+        `%s FOLIOS RESTANTES: ${Formatter.number(
+          haulmerRemainingNumbers
+        )} (${emittingRemaining} por emitir)`,
         chalk.blueBright(moment().format('DD-MM-YYYY HH:mm:ss'))
       )
       if (caf.remainingNumbers < 1000) {
