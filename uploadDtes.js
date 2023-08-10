@@ -25,7 +25,7 @@ export default async function uploadDtes() {
 
       // console.log(
       //   `[${caf.remainingNumbers}, ${haulmerRemainingNumbers}, ${emittingRemaining}]`
-      // )
+      // ) //
 
       if (caf.remainingNumbers != haulmerRemainingNumbers - emittingRemaining) {
         console.log('[%s]', chalk.redBright('FOLIOS RESTANTES NO COINCIDEN'))
