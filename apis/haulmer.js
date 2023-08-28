@@ -78,10 +78,8 @@ function logError(error) {
     Sentry.captureMessage(
       `[HAULMER ERROR] ${JSON.stringify(error.response.data, null, 4)}`
     )
-    return
-  } else {
-    throw error
   }
+  throw error
 }
 
 const getDtesByPage = async (date, page) => {
