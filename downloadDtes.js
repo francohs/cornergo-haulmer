@@ -111,6 +111,7 @@ async function syncHaulmerDtesByDate(date) {
           if (provider) {
             newDte.provider = provider._id
             newDte.providerAlias = provider.alias
+            newDte.paymentMethod = provider.payMethod
 
             if (!newDte.expirationDate) {
               newDte.expirationDate = moment(newDte.emissionDate)

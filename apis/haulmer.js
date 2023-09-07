@@ -359,5 +359,19 @@ export default {
     } catch (error) {
       logError(error)
     }
+  },
+
+  getBoleta: async number => {
+    try {
+      const response = await Haulmer.get(
+        `document/76260131-1/39/${number}/json`
+      )
+
+      const dte = response.data
+
+      return dte
+    } catch (error) {
+      logError(error)
+    }
   }
 }
