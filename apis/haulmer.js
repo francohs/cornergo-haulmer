@@ -373,5 +373,17 @@ export default {
     } catch (error) {
       logError(error)
     }
+  },
+
+  getDteByToken: async token => {
+    try {
+      const response = await Haulmer.get(`document/${token}/json`)
+
+      const dte = response.data
+
+      return dte
+    } catch (error) {
+      logError(error)
+    }
   }
 }

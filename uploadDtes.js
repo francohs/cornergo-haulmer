@@ -8,7 +8,25 @@ import Formatter from './tools/formatter.js'
 
 export default async function uploadDtes() {
   try {
+    // const lastDteDB = await EmittedDtes.findOne({
+    //   token: { $exists: true, $ne: null }
+    // }).sort({ _id: -1 })
+
+    // const lastDte = await Haulmer.getDteByToken(lastDteDB.token)
+    // const lastDteNumber = parseInt(lastDte.json.Encabezado.IdDoc.Folio)
+
+    // if (lastDteNumber != lastDteDB.number) {
+    //   console.log('[%s]', chalk.redBright('FOLIOS NO COINCIDEN'))
+    //   Sentry.captureMessage('FOLIOS NO COINCIDEN')
+    //   return
+    // }
+
     const caf = await Cafs.findOne().sort({ emissionDate: -1 })
+
+    if (caf.remainingNumbers <= 0) {
+      Sentry.captureMessage('RENOVAR CAF')
+      console.log('[%s]', chalk.redBright('RENOVAR CAF'))
+    }
 
     const dtes = await EmittedDtes.find({
       number: {
@@ -21,47 +39,29 @@ export default async function uploadDtes() {
     let emittingRemaining = dtes.length
 
     for (let dte of dtes) {
-      const haulmerRemainingNumbers = await Haulmer.getRemainingNumbers(39)
-
-      // console.log(
-      //   `[${caf.remainingNumbers}, ${haulmerRemainingNumbers}, ${emittingRemaining}]`
-      // ) //
-
-      if (caf.remainingNumbers != haulmerRemainingNumbers - emittingRemaining) {
-        console.log('[%s]', chalk.redBright('FOLIOS RESTANTES NO COINCIDEN'))
-        Sentry.captureMessage('FOLIOS RESTANTES NO COINCIDEN')
-        return
-      }
       console.log(
         `%s FOLIOS RESTANTES: ${Formatter.number(
-          haulmerRemainingNumbers
+          caf.endRange - caf.currentNumber + emittingRemaining
         )} (${emittingRemaining} por emitir)`,
         chalk.blueBright(moment().format('DD-MM-YYYY HH:mm:ss'))
       )
-      if (caf.remainingNumbers < 1000) {
-        console.log('[%s]', chalk.yellowBright('CAF PROXIMO A VENCER'))
-      }
 
-      if (caf.remainingNumbers < 0) {
-        Sentry.captureMessage('RENOVAR CAF')
-        console.log('[%s]', chalk.redBright('RENOVAR CAF'))
-        return
-      }
+      const emittedDte = await Haulmer.emitBoleta(dte)
 
-      const response = await Haulmer.emitBoleta(dte)
-
-      if (!response || !response.number || !response.token) {
+      if (!emittedDte || !emittedDte.number || !emittedDte.token) {
         console.log('[%s]', chalk.redBright('ERROR AL EMITIR EN HAULMER'))
         Sentry.captureMessage('ERROR AL EMITIR EN HAULMER')
         return
       }
 
-      const dteNumber = dte.number
-
-      dte.number = response.number
-      dte.token = response.token
-
+      dte.token = emittedDte.token
       await dte.save()
+
+      if (emittedDte.number != dte.number) {
+        console.log('[%s]', chalk.redBright('FOLIOS NO COINCIDEN'))
+        Sentry.captureMessage('FOLIOS NO COINCIDEN')
+        return
+      }
 
       console.log(
         `%s ${moment(dte.emissionDate).format(
@@ -72,11 +72,6 @@ export default async function uploadDtes() {
         chalk.greenBright('BOLETA EMITIDA')
       )
 
-      if (dteNumber != response.number) {
-        console.log('[%s]', chalk.redBright('FOLIOS NO COINCIDEN'))
-        Sentry.captureMessage('FOLIOS NO COINCIDEN')
-        return
-      }
       emittingRemaining--
     }
   } catch (error) {
