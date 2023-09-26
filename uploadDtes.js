@@ -8,18 +8,18 @@ import Formatter from './tools/formatter.js'
 
 export default async function uploadDtes() {
   try {
-    // const lastDteDB = await EmittedDtes.findOne({
-    //   token: { $exists: true, $ne: null }
-    // }).sort({ _id: -1 })
+    const lastDteDB = await EmittedDtes.findOne({
+      token: { $exists: true, $nin: [null, 'error'] }
+    }).sort({ _id: -1 })
 
-    // const lastDte = await Haulmer.getDteByToken(lastDteDB.token)
-    // const lastDteNumber = parseInt(lastDte.json.Encabezado.IdDoc.Folio)
+    const lastDte = await Haulmer.getDteByToken(lastDteDB.token)
+    const lastDteNumber = parseInt(lastDte.json.Encabezado.IdDoc.Folio)
 
-    // if (lastDteNumber != lastDteDB.number) {
-    //   console.log('[%s]', chalk.redBright('FOLIOS NO COINCIDEN'))
-    //   Sentry.captureMessage('FOLIOS NO COINCIDEN')
-    //   return
-    // }
+    if (lastDteNumber != lastDteDB.number) {
+      console.log('[%s]', chalk.redBright('FOLIOS NO COINCIDEN'))
+      Sentry.captureMessage('FOLIOS NO COINCIDEN')
+      return
+    }
 
     const caf = await Cafs.findOne().sort({ emissionDate: -1 })
 
