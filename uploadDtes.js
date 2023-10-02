@@ -9,7 +9,7 @@ import Formatter from './tools/formatter.js'
 export default async function uploadDtes() {
   try {
     const lastDteDB = await EmittedDtes.findOne({
-      token: { $exists: true, $nin: [null, 'error'] }
+      token: { $exists: true, $ne: null }
     }).sort({ _id: -1 })
 
     const lastDte = await Haulmer.getDteByToken(lastDteDB.token)
