@@ -12,13 +12,15 @@ export default async function uploadDtes() {
       token: { $exists: true, $ne: null }
     }).sort({ _id: -1 })
 
-    const lastDte = await Haulmer.getDteByToken(lastDteDB.token)
-    const lastDteNumber = parseInt(lastDte.json.Encabezado.IdDoc.Folio)
+    if (lastDteDB.token != 'error') {
+      const lastDte = await Haulmer.getDteByToken(lastDteDB.token)
+      const lastDteNumber = parseInt(lastDte.json.Encabezado.IdDoc.Folio)
 
-    if (lastDteNumber != lastDteDB.number) {
-      console.log('[%s]', chalk.redBright('FOLIOS NO COINCIDEN'))
-      Sentry.captureMessage('FOLIOS NO COINCIDEN')
-      return
+      if (lastDteNumber != lastDteDB.number) {
+        console.log('[%s]', chalk.redBright('FOLIOS NO COINCIDEN'))
+        Sentry.captureMessage('FOLIOS NO COINCIDEN')
+        return
+      }
     }
 
     const caf = await Cafs.findOne().sort({ emissionDate: -1 })
