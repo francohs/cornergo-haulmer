@@ -53,12 +53,12 @@ async function syncHaulmerDtesByDate(date) {
       emissionDate: momentTool.getMongoDateQuery(date)
     })
 
-    console.log('Sync DTEs:', `${dbDtes.length} / ${haulmerDtes.length}`)
+    // console.log('Sync DTEs:', `${dbDtes.length} / ${haulmerDtes.length}`)
     const dbDtesWithoutXml = dbDtes.filter(dte => !dte.items.length)
-    console.log(
-      'Sync XML:',
-      `${dbDtes.length - dbDtesWithoutXml.length} / ${dbDtes.length}`
-    )
+    // console.log(
+    //   'Sync XML:',
+    //   `${dbDtes.length - dbDtesWithoutXml.length} / ${dbDtes.length}`
+    // )
 
     if (dbDtes.length < haulmerDtes.length || dbDtesWithoutXml.length) {
       const newDtes = []
@@ -84,14 +84,15 @@ async function syncHaulmerDtesByDate(date) {
 
               console.log(
                 `%s ${existsDte.providerName} ${existsDte.number}`,
-                chalk.blue('XML')
-              )
-            } else {
-              console.log(
-                `%s ${existsDte.providerName} ${existsDte.number}`,
-                chalk.yellow('NO XML')
+                chalk.blue('FACTURA RECUPERA XML')
               )
             }
+            // else {
+            //   console.log(
+            //     `%s ${existsDte.providerName} ${existsDte.number}`,
+            //     chalk.yellow('NO XML')
+            //   )
+            // }
 
             continue
           }
@@ -125,12 +126,12 @@ async function syncHaulmerDtesByDate(date) {
 
             console.log(
               `%s ${newDte.providerName} ${newDte.number}`,
-              chalk.greenBright('NEW')
+              chalk.greenBright('FACTURA NUEVA')
             )
           } else {
             console.log(
               `%s ${newDte.providerName} ${newDte.number}`,
-              chalk.yellow('NO XML')
+              chalk.yellow('FACTURA SIN XML')
             )
           }
 
@@ -150,7 +151,7 @@ export default async function downloadDtes(days) {
   try {
     while (days >= -1) {
       const date = moment().subtract(days, 'day')
-      console.log('%s', chalk.blueBright(date.format('DD-MM-YYYY')))
+      // console.log('%s', chalk.blueBright(date.format('DD-MM-YYYY')))
       await syncHaulmerDtesByDate(date.format('YYYY-MM-DD'))
       days--
       await new Promise(resolve => setTimeout(resolve, 2000))

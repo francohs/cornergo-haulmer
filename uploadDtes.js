@@ -17,8 +17,8 @@ export default async function uploadDtes() {
       const lastDteNumber = parseInt(lastDte.json.Encabezado.IdDoc.Folio)
 
       if (lastDteNumber != lastDteDB.number) {
-        console.log('[%s]', chalk.redBright('FOLIOS NO COINCIDEN'))
-        Sentry.captureMessage('FOLIOS NO COINCIDEN')
+        console.log('[%s]', chalk.redBright('FOLIOS NO COINCIDEN POR TOKEN'))
+        Sentry.captureMessage('FOLIOS NO COINCIDEN POR TOKEN')
         return
       }
     }
@@ -41,12 +41,12 @@ export default async function uploadDtes() {
     let emittingRemaining = dtes.length
 
     for (let dte of dtes) {
-      console.log(
-        `%s FOLIOS RESTANTES: ${Formatter.number(
-          caf.endRange - caf.currentNumber + emittingRemaining
-        )} (${emittingRemaining} por emitir)`,
-        chalk.blueBright(moment().format('DD-MM-YYYY HH:mm:ss'))
-      )
+      // console.log(
+      //   `%s FOLIOS RESTANTES: ${Formatter.number(
+      //     caf.endRange - caf.currentNumber + emittingRemaining
+      //   )} (${emittingRemaining} por emitir)`,
+      //   chalk.blueBright(moment().format('DD-MM-YYYY HH:mm:ss'))
+      // )
 
       const emittedDte = await Haulmer.emitBoleta(dte)
 
@@ -60,8 +60,8 @@ export default async function uploadDtes() {
       await dte.save()
 
       if (emittedDte.number != dte.number) {
-        console.log('[%s]', chalk.redBright('FOLIOS NO COINCIDEN'))
-        Sentry.captureMessage('FOLIOS NO COINCIDEN')
+        console.log('[%s]', chalk.redBright('FOLIOS NO COINCIDEN AL EMITIR'))
+        Sentry.captureMessage('FOLIOS NO COINCIDEN AL EMITIR')
         return
       }
 
@@ -70,7 +70,9 @@ export default async function uploadDtes() {
           'DD-MM-YYYY HH:mm:ss'
         )} [${Formatter.number(dte.number)} / ${Formatter.number(
           caf.endRange
-        )}] ${Formatter.currency(dte.totalAmount)}`,
+        )}] ${Formatter.currency(
+          dte.totalAmount
+        )} (${emittingRemaining} por emitir)`,
         chalk.greenBright('BOLETA EMITIDA')
       )
 

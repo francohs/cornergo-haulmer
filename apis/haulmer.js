@@ -84,14 +84,14 @@ function logError(error) {
 
 const getDtesByPage = async (date, page) => {
   try {
-    console.time('[getDtes]')
+    // console.time('[getDtes]')
     const response = await Haulmer.post('document/received', {
       Page: page,
       FchEmis: {
         eq: date
       }
     })
-    console.timeEnd('[getDtes]')
+    // console.timeEnd('[getDtes]')
     await delay()
 
     if (!response.data) {
@@ -224,9 +224,9 @@ export default {
 
       // console.log(boleta.dte)
 
-      console.time('[time]')
+      // console.time('[time]')
       const response = await Haulmer.post('document', boleta)
-      console.timeEnd('[time]')
+      // console.timeEnd('[time]')
       await delay()
 
       return {
