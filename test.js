@@ -1,5 +1,5 @@
 import haulmer from './apis/haulmer.js'
 
-const dte = await haulmer.getBoleta(635363)
+const dte = await haulmer.getDteByNumber(635363)
 
-console.log(dte)
+console.log(JSON.stringify(dte, null, 4))

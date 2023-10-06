@@ -361,7 +361,7 @@ export default {
     }
   },
 
-  getBoleta: async number => {
+  getDteByNumber: async number => {
     try {
       const response = await Haulmer.get(
         `document/76260131-1/39/${number}/json`
@@ -371,7 +371,14 @@ export default {
 
       return dte
     } catch (error) {
-      logError(error)
+      if (
+        error.response &&
+        error.response.data.error.details[0].issue == 'No existe documento'
+      ) {
+        return null
+      } else {
+        logError(error)
+      }
     }
   },
 
