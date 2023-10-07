@@ -38,28 +38,30 @@ export default async function uploadDtes() {
       pdfUrl: { $exists: false }
     }).sort({ number: 1 })
 
-    const lastDteNoToken = dtes[0]
-    const existsDte = await Haulmer.getDteByNumber(dtes[0].number)
-    if (existsDte) {
-      const firstItem = existsDte.json.Detalle[0].NmbItem
-      const totalAmount = existsDte.json.Encabezado.Totales.MntTotal
+    if (dtes.length > 0) {
+      const lastDteNoToken = dtes[0]
+      const existsDte = await Haulmer.getDteByNumber(dtes[0].number)
+      if (existsDte) {
+        const firstItem = existsDte.json.Detalle[0].NmbItem
+        const totalAmount = existsDte.json.Encabezado.Totales.MntTotal
 
-      if (
-        firstItem == lastDteNoToken.items[0].name &&
-        totalAmount == lastDteNoToken.totalAmount
-      ) {
-        lastDteNoToken.token = existsDte.token
-        await lastDteNoToken.save()
-        dtes.shift()
-        console.log(
-          '[%s]',
-          chalk.yellowBright('SE HA ASIGNADO TOKEN AL ULTIMO DTE')
-        )
-        Sentry.captureMessage('SE HA ASIGNADO TOKEN AL ULTIMO DTE')
-      } else {
-        console.log('[%s]', chalk.redBright('FOLIOS NO COINCIDEN POR TOTAL'))
-        Sentry.captureMessage('FOLIOS NO COINCIDEN POR TOTAL')
-        return
+        if (
+          firstItem == lastDteNoToken.items[0].name &&
+          totalAmount == lastDteNoToken.totalAmount
+        ) {
+          lastDteNoToken.token = existsDte.token
+          await lastDteNoToken.save()
+          dtes.shift()
+          console.log(
+            '[%s]',
+            chalk.yellowBright('SE HA ASIGNADO TOKEN AL ULTIMO DTE')
+          )
+          Sentry.captureMessage('SE HA ASIGNADO TOKEN AL ULTIMO DTE')
+        } else {
+          console.log('[%s]', chalk.redBright('FOLIOS NO COINCIDEN POR TOTAL'))
+          Sentry.captureMessage('FOLIOS NO COINCIDEN POR TOTAL')
+          return
+        }
       }
     }
 
