@@ -51,6 +51,11 @@ export default async function uploadDtes() {
         lastDteNoToken.token = existsDte.token
         await lastDteNoToken.save()
         dtes.shift()
+        console.log(
+          '[%s]',
+          chalk.yellowBright('SE HA ASIGNADO TOKEN AL ULTIMO DTE')
+        )
+        Sentry.captureMessage('SE HA ASIGNADO TOKEN AL ULTIMO DTE')
       } else {
         console.log('[%s]', chalk.redBright('FOLIOS NO COINCIDEN POR TOTAL'))
         Sentry.captureMessage('FOLIOS NO COINCIDEN POR TOTAL')
