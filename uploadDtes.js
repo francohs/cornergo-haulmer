@@ -39,7 +39,7 @@ export default async function uploadDtes() {
     }).sort({ number: 1 })
 
     const lastDteNoToken = dtes[0]
-    const existsDte = await Haulmer.getDteByNumber(dtes[0].number)
+    const existsDte = await Haulmer.getDteByNumber(lastDteNoToken.number)
     if (existsDte) {
       const firstItem = existsDte.json.Detalle[0].NmbItem
       const totalAmount = existsDte.json.Encabezado.Totales.MntTotal
@@ -48,7 +48,7 @@ export default async function uploadDtes() {
         firstItem == lastDteNoToken.items[0].name &&
         totalAmount == lastDteNoToken.totalAmount
       ) {
-        lastDteNoToken.token = existsDte.token
+        lastDteNoToken.token = 'error'
         await lastDteNoToken.save()
         dtes.shift()
         console.log(
