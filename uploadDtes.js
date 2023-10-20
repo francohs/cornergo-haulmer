@@ -42,6 +42,9 @@ export default async function uploadDtes() {
       const lastDteNoToken = dtes[0]
       const existsDte = await Haulmer.getDteByNumber(lastDteNoToken.number)
       if (existsDte) {
+        console.log('EXISTE DTE EN HAULMER ---------------')
+        console.log(JSON.stringify(existsDte, null, 2))
+
         const firstItem = existsDte.json.Detalle[0].NmbItem
         const totalAmount = existsDte.json.Encabezado.Totales.MntTotal
 
