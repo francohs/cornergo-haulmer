@@ -159,6 +159,6 @@ export default async function downloadDtes(days) {
   } catch (error) {
     Sentry.captureException(error)
     console.error(error)
-    process.exit()
+    return
   }
 }

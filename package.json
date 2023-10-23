@@ -17,7 +17,8 @@
     "fast-xml-parser": "^4.3.1",
     "global": "^4.4.0",
     "moment": "^2.29.4",
-    "mongoose": "^7.2.1"
+    "mongoose": "^7.2.1",
+    "pretty-error": "^4.0.0"
   },
   "engines": {
     "node": "20.x"
