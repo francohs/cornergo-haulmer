@@ -49,7 +49,7 @@ export default async function uploadDtes() {
         const totalAmount = existsDte.json.Encabezado.Totales.MntTotal
 
         if (
-          firstItem == lastDteNoToken.items[0].name &&
+          firstItem == lastDteNoToken.items[0].name.trim() &&
           totalAmount == lastDteNoToken.totalAmount
         ) {
           lastDteNoToken.token = 'error'
@@ -61,8 +61,11 @@ export default async function uploadDtes() {
           )
           Sentry.captureMessage('SE HA ASIGNADO TOKEN AL ULTIMO DTE')
         } else {
-          console.log('[%s]', chalk.redBright('FOLIOS NO COINCIDEN POR TOTAL'))
-          Sentry.captureMessage('FOLIOS NO COINCIDEN POR TOTAL')
+          console.log(
+            '[%s]',
+            chalk.redBright('DTES NO COINCIDEN POR PRIMER ITEM O TOTAL')
+          )
+          Sentry.captureMessage('DTES NO COINCIDEN POR PRIMER ITEM O TOTAL')
           return
         }
       }
