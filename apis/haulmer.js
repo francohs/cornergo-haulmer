@@ -75,12 +75,11 @@ const boleta = {
 
 function logError(error) {
   if (error.response) {
-    const haulmerHerror = JSON.stringify(error.response.data, null, 4)
-    console.error(haulmerHerror)
-    Sentry.captureMessage(`[HAULMER ERROR] ${haulmerHerror}`)
-  } else {
-    throw error
+    Sentry.captureMessage(
+      `[HAULMER ERROR] ${JSON.stringify(error.response.data, null, 4)}`
+    )
   }
+  throw error
 }
 
 const getDtesByPage = async (date, page) => {
@@ -373,7 +372,9 @@ export default {
       return dte
     } catch (error) {
       if (
-        error.response &&
+        (error.response &&
+          error.response.data.error.message ==
+            'No es posible obtener el campo solicitado para documentos rechazados') ||
         error.response.data.error.details[0].issue == 'No existe documento'
       ) {
         return null

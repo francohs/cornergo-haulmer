@@ -68,6 +68,20 @@ async function syncHaulmerDtesByDate(date) {
           if (existsDte.items.length) {
             continue
           } else {
+            // if (
+            //   [161833148, 161833149, 161833150, 161833151, 161833152].includes(
+            //     existsDte.number
+            //   )
+            // )
+            //   continue
+
+            // console.log(
+            //   'PROCESANDO:',
+            //   existsDte.providerRut,
+            //   existsDte.dteType,
+            //   existsDte.number
+            // )
+
             let newDte = await Haulmer.getDte(
               existsDte.providerRut,
               existsDte.dteType,
@@ -102,6 +116,15 @@ async function syncHaulmerDtesByDate(date) {
           const provider = await Providers.findOne({
             rut: providerRut
           })
+
+          // if ([37176850].includes(haulmerDte.Folio)) continue
+
+          console.log(
+            'POST PROCESANDO:',
+            providerRut,
+            haulmerDte.TipoDTE,
+            haulmerDte.Folio
+          )
 
           let newDte = await Haulmer.getDte(
             providerRut,
