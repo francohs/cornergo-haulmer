@@ -19,5 +19,5 @@ await database.connect()
 
 await uploadDtes()
 await downloadDtes(5)
-setInterval(() => downloadDtes(5), 60 * 60 * 1000)
 setInterval(() => uploadDtes(), 10 * 60 * 1000)
+setInterval(() => downloadDtes(5), 60 * 60 * 1000)

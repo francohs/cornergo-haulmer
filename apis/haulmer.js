@@ -6,13 +6,15 @@ import Sii from '../tools/sii.js'
 import dotenv from 'dotenv'
 dotenv.config()
 
-const { HAULMER_APIKEY } = process.env
+// const { HAULMER_APIKEY_BIGVISION } = process.env
+const { HAULMER_APIKEY_MARKETHOME } = process.env
 
 const Haulmer = axios.create({
   baseURL: 'https://api.haulmer.com/v2/dte'
   // baseURL: 'https://dev-api.haulmer.com/v2/dte'
 })
-Haulmer.defaults.headers.common['apikey'] = HAULMER_APIKEY
+// Haulmer.defaults.headers.common['apikey'] = HAULMER_APIKEY_BIGVISION
+Haulmer.defaults.headers.common['apikey'] = HAULMER_APIKEY_MARKETHOME
 // Haulmer.defaults.headers.common['apikey'] = '928e15a2d14d4a6292345f04960f4bd3' //dev
 
 const delaySeconds = 2
@@ -59,11 +61,11 @@ const boleta = {
         IndServicio: 3
       },
       Emisor: {
-        RUTEmisor: '76260131-1',
-        RznSocEmisor: 'SERVICIOS DE INGENIERIA BIGVISION SPA',
+        RUTEmisor: '78122663-7',
+        RznSocEmisor: 'MARKETHOME VHS SPA',
         GiroEmisor:
           'VENTA AL POR MENOR DE ALIMENTOS EN COMERCIOS ESPECIALIZADOS',
-        DirOrigen: 'FREIRE 1698, CONCEPCION',
+        DirOrigen: 'FREIRE 1694, CONCEPCION',
         CmnaOrigen: 'CONCEPCION'
       },
       Receptor: {
@@ -74,6 +76,11 @@ const boleta = {
 }
 
 function logError(error) {
+  console.log('------------ERROR-------------')
+  console.log(error.response.data)
+  console.log(error.response.data.error.details)
+  console.log('------------ERROR-------------')
+
   if (error.response) {
     Sentry.captureMessage(
       `[HAULMER ERROR] ${JSON.stringify(error.response.data, null, 4)}`
@@ -364,7 +371,7 @@ export default {
   getDteByNumber: async number => {
     try {
       const response = await Haulmer.get(
-        `document/76260131-1/39/${number}/json`
+        `document/78122663-7/39/${number}/json`
       )
 
       const dte = response.data

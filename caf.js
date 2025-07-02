@@ -6,7 +6,10 @@ import { XMLParser } from 'fast-xml-parser'
 import dotenv from 'dotenv'
 dotenv.config()
 
-const cafFile = fs.readFileSync('./cafs/caf_boleta_04_12_2024_2.xml', 'utf8')
+const cafFile = fs.readFileSync(
+  './cafs/FoliosSII78122663391012025612027.xml',
+  'utf8'
+)
 
 const xmlParser = new XMLParser()
 

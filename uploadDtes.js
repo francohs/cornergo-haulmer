@@ -113,7 +113,7 @@ export default async function uploadDtes() {
     }
   } catch (error) {
     Sentry.captureException(error)
-    console.error(error)
+    // console.error(error)
     return
   }
 }

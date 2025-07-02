@@ -60,111 +60,108 @@ async function syncHaulmerDtesByDate(date) {
     //   `${dbDtes.length - dbDtesWithoutXml.length} / ${dbDtes.length}`
     // )
 
-    if (dbDtes.length < haulmerDtes.length || dbDtesWithoutXml.length) {
-      const newDtes = []
-      for (let haulmerDte of haulmerDtes) {
-        let existsDte = dbDtes.find(dte => dte.number == haulmerDte.Folio)
-        if (existsDte) {
-          if (existsDte.items.length) {
-            continue
-          } else {
-            // if (
-            //   [161833148, 161833149, 161833150, 161833151, 161833152].includes(
-            //     existsDte.number
-            //   )
-            // )
-            //   continue
-
-            // console.log(
-            //   'PROCESANDO:',
-            //   existsDte.providerRut,
-            //   existsDte.dteType,
-            //   existsDte.number
-            // )
-
-            let newDte = await Haulmer.getDte(
-              existsDte.providerRut,
-              existsDte.dteType,
-              existsDte.number
-            )
-
-            if (newDte.items && newDte.items.length) {
-              newDte = await insertSuppliesInDte(newDte)
-
-              await ReceivedDtes.findByIdAndUpdate(
-                { _id: existsDte._id },
-                newDte
-              )
-
-              console.log(
-                `%s ${existsDte.providerName} ${existsDte.number}`,
-                chalk.blue('FACTURA RECUPERA XML')
-              )
-            }
-            // else {
-            //   console.log(
-            //     `%s ${existsDte.providerName} ${existsDte.number}`,
-            //     chalk.yellow('NO XML')
-            //   )
-            // }
-
-            continue
-          }
+    // if (dbDtes.length < haulmerDtes.length || dbDtesWithoutXml.length) {
+    const newDtes = []
+    for (let haulmerDte of haulmerDtes) {
+      let existsDte = dbDtes.find(dte => dte.number == haulmerDte.Folio)
+      if (existsDte) {
+        if (existsDte.items.length) {
+          continue
         } else {
-          const providerRut = `${haulmerDte.RUTEmisor}-${haulmerDte.DV}`
-
-          const provider = await Providers.findOne({
-            rut: providerRut
-          })
-
-          // if ([37176850].includes(haulmerDte.Folio)) continue
+          // if (
+          //   [161833148, 161833149, 161833150, 161833151, 161833152].includes(
+          //     existsDte.number
+          //   )
+          // )
+          //   continue
 
           console.log(
-            'POST PROCESANDO:',
-            providerRut,
-            haulmerDte.TipoDTE,
-            haulmerDte.Folio
+            'PROCESANDO:',
+            existsDte.providerRut,
+            existsDte.dteType,
+            existsDte.number
           )
 
           let newDte = await Haulmer.getDte(
-            providerRut,
-            haulmerDte.TipoDTE,
-            haulmerDte.Folio
+            existsDte.providerRut,
+            existsDte.dteType,
+            existsDte.number
           )
 
-          if (provider) {
-            newDte.provider = provider._id
-            newDte.providerAlias = provider.alias
-            newDte.paymentMethod = provider.payMethod
-
-            if (!newDte.expirationDate) {
-              newDte.expirationDate = moment(newDte.emissionDate)
-                .add(provider.payTimeLimit, 'days')
-                .toDate()
-            }
-          }
-
-          if (newDte.items.length) {
+          if (newDte.items && newDte.items.length) {
             newDte = await insertSuppliesInDte(newDte)
 
+            await ReceivedDtes.findByIdAndUpdate({ _id: existsDte._id }, newDte)
+
             console.log(
-              `%s ${newDte.providerName} ${newDte.number}`,
-              chalk.greenBright('FACTURA NUEVA')
-            )
-          } else {
-            console.log(
-              `%s ${newDte.providerName} ${newDte.number}`,
-              chalk.yellow('FACTURA SIN XML')
+              `%s ${existsDte.providerName} ${existsDte.number}`,
+              chalk.blue('FACTURA RECUPERA XML')
             )
           }
+          // else {
+          //   console.log(
+          //     `%s ${existsDte.providerName} ${existsDte.number}`,
+          //     chalk.yellow('NO XML')
+          //   )
+          // }
 
-          // console.log(JSON.stringify(newDte, null, 4))
-
-          newDtes.push(newDte)
+          continue
         }
+      } else {
+        const providerRut = `${haulmerDte.RUTEmisor}-${haulmerDte.DV}`
+
+        const provider = await Providers.findOne({
+          rut: providerRut
+        })
+
+        // if ([37176850].includes(haulmerDte.Folio)) continue
+
+        console.log(
+          'POST PROCESANDO:',
+          providerRut,
+          haulmerDte.TipoDTE,
+          haulmerDte.Folio
+        )
+
+        let newDte = await Haulmer.getDte(
+          providerRut,
+          haulmerDte.TipoDTE,
+          haulmerDte.Folio
+        )
+
+        if (provider) {
+          newDte.provider = provider._id
+          newDte.providerAlias = provider.alias
+          newDte.paymentMethod = provider.payMethod
+
+          if (!newDte.expirationDate) {
+            newDte.expirationDate = moment(newDte.emissionDate)
+              .add(provider.payTimeLimit, 'days')
+              .toDate()
+          }
+        }
+
+        if (newDte.items.length) {
+          newDte = await insertSuppliesInDte(newDte)
+
+          console.log(
+            `%s ${newDte.providerName} ${newDte.number}`,
+            chalk.greenBright('FACTURA NUEVA')
+          )
+        } else {
+          console.log(
+            `%s ${newDte.providerName} ${newDte.number}`,
+            chalk.yellow('FACTURA SIN XML')
+          )
+        }
+
+        // console.log(JSON.stringify(newDte, null, 4))
+
+        newDtes.push(newDte)
       }
-      await ReceivedDtes.insertMany(newDtes, { ordered: false })
     }
+    await ReceivedDtes.insertMany(newDtes, { ordered: false })
+    // }
   } catch (error) {
     throw error
   }
@@ -174,7 +171,7 @@ export default async function downloadDtes(days) {
   try {
     while (days >= -1) {
       const date = moment().subtract(days, 'day')
-      // console.log('%s', chalk.blueBright(date.format('DD-MM-YYYY')))
+      console.log('%s', chalk.blueBright(date.format('DD-MM-YYYY')))
       await syncHaulmerDtesByDate(date.format('YYYY-MM-DD'))
       days--
       await new Promise(resolve => setTimeout(resolve, 2000))
