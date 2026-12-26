@@ -6,10 +6,8 @@ import { XMLParser } from 'fast-xml-parser'
 import dotenv from 'dotenv'
 dotenv.config()
 
-const cafFile = fs.readFileSync(
-  './cafs/FoliosSII78122663391012025612027.xml',
-  'utf8'
-)
+if (!process.env.CAF_FILE) throw new Error('Set CAF_FILE to the private CAF XML path')
+const cafFile = fs.readFileSync(process.env.CAF_FILE, 'utf8')
 
 const xmlParser = new XMLParser()
 
@@ -43,6 +41,6 @@ const newCaf = {
 }
 
 await CAFs.create(newCaf)
-console.log(newCaf)
+console.log('CAF imported', { startRange: newCaf.startRange, endRange })
 
 process.exit()

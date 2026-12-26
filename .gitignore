@@ -1,8 +1,17 @@
 node_modules
 .vscode
-.env
 .yarn
 .pnp.*
 yarn-error.log
 yarn.lock
 pnpm-lock.yaml
+
+# Local credentials and tax documents
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.xml

@@ -14,13 +14,13 @@
     "axios": "^1.4.0",
     "chalk": "^5.2.0",
     "dotenv": "^16.0.3",
-    "fast-xml-parser": "^4.3.1",
+    "fast-xml-parser": "^5.12.2",
     "global": "^4.4.0",
     "moment": "^2.29.4",
-    "mongoose": "^7.2.1",
-    "pretty-error": "^4.0.0"
+    "mongoose": "^9.13.6"
   },
   "engines": {
-    "node": "22.x"
-  }
+    "node": "^22.24.0 || ^24.0.0"
+  },
+  "packageManager": "npm@10.9.9"
 }

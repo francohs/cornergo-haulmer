@@ -6,7 +6,7 @@ const modelName = 'cafs'
 const schema = new Schema(
   {
     caf: String,
-    privateKey: String,
+    privateKey: { type: String, select: false },
     publicKey: String,
     emissionDate: Date,
     expirationDate: Date,
